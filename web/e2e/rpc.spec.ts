@@ -32,6 +32,10 @@ test("the web UI saves a gesture setting to real firmware", async ({
   // Install the navigator.serial shim before the app's own scripts run, so the
   // app sees a serial port -- the DUT's Studio CDC in Renode -- to connect to.
   await page.addInitScript(await (await request.get(SHIM_URL!)).text());
+  page.on("console", (m) => {
+    if (m.text().startsWith("[iqs9151-settings]")) console.log(m.text());
+  });
+  page.on("pageerror", (e) => console.log("pageerror:", e.message));
   await page.goto("/");
 
   // Click the app's real Connect button. Its transport opens the shimmed port,

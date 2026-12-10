@@ -43,7 +43,17 @@ export function useCustomSettings(moduleSubsystemIdentifier: string) {
   // requireDefault adds each setting's default when it differs from the value.
   const list = useCallback(
     async (requireDefault = false): Promise<Setting[]> => {
-      if (!zmkApp || !subsystem || moduleIndex === undefined) return [];
+      if (!zmkApp || !subsystem || moduleIndex === undefined) {
+        console.debug(
+          "[iqs9151-settings] list skipped " +
+            JSON.stringify({
+              app: !!zmkApp,
+              settingsSubsystem: subsystem?.index,
+              moduleIndex,
+            })
+        );
+        return [];
+      }
 
       const collected: Setting[] = [];
       let finish: () => void = () => {};
@@ -91,6 +101,17 @@ export function useCustomSettings(moduleSubsystemIdentifier: string) {
         clearTimeout(quietTimer);
         clearTimeout(maxTimer);
       }
+      console.debug(
+        "[iqs9151-settings] listed " +
+          JSON.stringify({
+            moduleIndex,
+            count: collected.length,
+            sources: [...new Set(collected.map((x) => x.source))],
+            subsystems: [
+              ...new Set(collected.map((x) => x.customSubsystemIndex)),
+            ],
+          })
+      );
       return collected;
     },
     [zmkApp, subsystem, moduleIndex, call]
