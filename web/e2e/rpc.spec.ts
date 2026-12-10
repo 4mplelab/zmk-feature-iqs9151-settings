@@ -41,7 +41,18 @@ test("the web UI saves a gesture setting to real firmware", async ({
   await expect(page.getByText(DEVICE_NAME).first()).toBeVisible();
 
   // The firmware lists its gesture settings through the custom settings RPC.
-  await expect(page.getByRole("heading", { name: "セントラル" })).toBeVisible();
+  // The emulator is slow: the first listing can time out before every setting
+  // arrives. Reload until the central's settings show (and log each try).
+  const central = page.getByRole("heading", { name: "セントラル" });
+  for (let i = 0; i < 4 && !(await central.isVisible()); i++) {
+    const t = Date.now();
+    await page.getByRole("button", { name: "再読み込み" }).click();
+    await page.waitForTimeout(15_000);
+    console.log(
+      `reload ${i + 1}: central=${await central.isVisible()} (${Date.now() - t} ms)`
+    );
+  }
+  await expect(central).toBeVisible();
   const tapTime = page.locator("#gesture-0-2f_tap_ms");
   await expect(tapTime).toHaveValue("250");
 
