@@ -56,6 +56,7 @@ export function useCustomSettings(moduleSubsystemIdentifier: string) {
       }
 
       const collected: Setting[] = [];
+      let notified = 0;
       let finish: () => void = () => {};
       const done = new Promise<void>((resolve) => (finish = resolve));
       let quietTimer: ReturnType<typeof setTimeout> | undefined;
@@ -71,6 +72,7 @@ export function useCustomSettings(moduleSubsystemIdentifier: string) {
         type: "custom",
         subsystemIndex: subsystem.index,
         callback: (notification) => {
+          notified++;
           const decoded = Notification.decode(notification.payload);
           if (
             decoded.setting?.kind ===
@@ -106,6 +108,7 @@ export function useCustomSettings(moduleSubsystemIdentifier: string) {
           JSON.stringify({
             moduleIndex,
             count: collected.length,
+            notified,
             sources: [...new Set(collected.map((x) => x.source))],
             subsystems: [
               ...new Set(collected.map((x) => x.customSubsystemIndex)),
