@@ -62,7 +62,7 @@ jobs:
   e2e:
     name: Browser E2E
     needs: build-dut
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04  # playwright --with-deps cannot install its fonts on 26.04 yet
     timeout-minutes: 30
     steps:
       - name: Checkout
