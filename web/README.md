@@ -1,4 +1,4 @@
-# ZMK Module Template - Web Frontend
+# zmk-feature-iqs9151-settings - Web Frontend
 
 This is a minimal web application template for interacting with ZMK firmware
 modules that implement custom Studio RPC subsystems.
@@ -15,11 +15,19 @@ modules that implement custom Studio RPC subsystems.
   paired serial port if one exists, no picker shown. If more than one device
   has been paired, prefers whichever one was last successfully connected to
   (remembered in `sessionStorage`) instead of an arbitrary one.
-- **Studio unlock flow**: Prompts the user to press `&studio_unlock` when a
-  secured RPC call is rejected, and retries automatically once the device
-  reports it's unlocked (manual Retry button as a fallback).
-- **Custom RPC**: Communicate with your custom firmware module using protobuf
-  via `useCustomSubsystem`.
+- **Trackpad gesture settings**: Lists the one- and two-finger tap settings
+  of every split half through zmk-feature-custom-settings and saves only the
+  changed values. "Same values on every half" applies an edit to all halves.
+- **Edge gestures**: Draws each half's pad from its Rx/Tx counts and edits
+  what each edge does (scroll, volume, back/forward, page, track), the
+  amount, direction, width, range and start distance. Key presets need the
+  "Key Press" behavior id, which Studio only gives out while unlocked.
+- **Display preferences**: Japanese (default) or English, light / dark /
+  follow-the-OS theme, and whether the central is shown on the left or the
+  right. They are kept in this browser's `localStorage`, never on the
+  keyboard. A one-column layout always lists the central first.
+- **Studio lock**: Shows a notice while ZMK Studio is locked and reloads the
+  settings once the device reports it is unlocked.
 - **React + TypeScript**: Modern web development with Vite for fast builds.
 - **react-zmk-studio**: Uses the `@cormoran/zmk-studio-react-hook` library for
   simplified ZMK integration.
@@ -51,8 +59,8 @@ src/
 ├── App.tsx               # Main application with connection UI
 ├── App.css               # Styles
 └── proto/                # Generated protobuf TypeScript types
-    └── your-name/template/
-        └── template.ts
+    └── simplelab/iqs9151-settings/
+        └── iqs9151_settings.ts
 
 test/
 ├── App.spec.tsx              # Tests for App component
@@ -63,7 +71,7 @@ test/
 
 ### 1. Protocol Definition
 
-The protobuf schema is defined in `../proto/your-name/template/template.proto`.
+The protobuf schema is defined in `../proto/simplelab/iqs9151-settings/iqs9151_settings.proto`.
 
 ### 2. Code Generation
 
@@ -83,9 +91,12 @@ higher-level `useCustomSubsystem` hook, which collapses
 
 ```typescript
 import { useCustomSubsystem } from "@cormoran/zmk-studio-react-hook";
-import { Request, Response } from "./proto/your-name/template/template";
+import {
+  Request,
+  Response,
+} from "./proto/simplelab/iqs9151-settings/iqs9151_settings";
 
-const { ready, call } = useCustomSubsystem("your_name__template", {
+const { ready, call } = useCustomSubsystem("simplelab__iqs9151_settings", {
   encode: (r: Request) => Request.encode(r).finish(),
   decode: Response.decode,
 });
@@ -116,7 +127,7 @@ disconnected screen -- no error is shown.
 Secured custom RPCs (and the settings subsystem) reject calls with an
 `UNLOCK_REQUIRED` error while ZMK Studio is locked on the device. This
 template ships the full flow by default, even though the sample firmware
-handler in `src/studio/template_handler.c` is registered as
+handler in `src/studio/iqs9151_settings_handler.c` is registered as
 `ZMK_STUDIO_RPC_HANDLER_UNSECURED` (so the sample RPC never actually hits it)
 -- switching that handler to `ZMK_STUDIO_RPC_HANDLER_SECURED` requires no web
 changes:
@@ -155,7 +166,7 @@ import {
 
 const mockZMKApp = createConnectedMockZMKApp({
   deviceName: "Test Device",
-  subsystems: ["your_name__template"],
+  subsystems: ["simplelab__iqs9151_settings"],
 });
 
 render(
@@ -174,11 +185,22 @@ condition is `UNLOCK_REQUIRED`, then asserting the prompt appears and that
 both the manual Retry button and a simulated `lockStateChanged` notification
 successfully retry the request.
 
+## Embedding in another app
+
+A host app that already holds the Studio connection (for example 4mple Keeb Studio) can show this UI in an
+`<iframe>` with `?embed=parent`. ZMK Studio allows one connection at a time, so the page does not connect
+itself: it sends each Studio request to the host by `postMessage` and gets the response back. The host also
+passes `lang=ja|en`, `theme=light|dark` and `central=left|right` (the control for it is hidden);
+`side=left|right` shows that half first; `central-label` / `peripheral-label` name the halves (for example 右手 / 左手); `demo=1` opens the read-only demo. In this mode the page has no title,
+language / theme switches, connection status or footer (the host shows them), and follows the host's sizes
+(`:root[data-embedded]` in `App.css`). The message format is in
+`src/parentBridge.ts`.
+
 ## Customization
 
 To adapt this template for your own ZMK module:
 
-1. **Update the proto file**: Modify `../proto/your-name/template/template.proto` with
+1. **Update the proto file**: Modify `../proto/simplelab/iqs9151-settings/iqs9151_settings.proto` with
    your message types
 2. **Regenerate types**: Run `npm run generate`
 3. **Update subsystem identifier**: Change `SUBSYSTEM_IDENTIFIER` in `App.tsx`

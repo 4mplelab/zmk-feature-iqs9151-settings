@@ -1,3 +1,80 @@
+/*
+ * Colors follow the 4mple Lab site: a grey ground, lighter panels, thin
+ * borders and the logo's dark red as the only accent.
+ */
+:root {
+  color-scheme: light;
+  --ground: #f0f0f0;
+  --panel: #fafafa;
+  --field: #ffffff;
+  --text: #222222;
+  --text-muted: #555555;
+  --text-subtle: #6b6b6b;
+  --border: rgba(0, 0, 0, 0.15);
+  --divider: rgba(0, 0, 0, 0.07);
+  --inverse-bg: #222222;
+  --inverse-text: #fafafa;
+  --inverse-border: rgba(255, 255, 255, 0.3);
+  --switch-off: #c9c9c9;
+  --accent: #9a0000;
+  --accent-hover: #7a0000;
+  --accent-text: #9a0000;
+  --swipe: #1f5fa8;
+  --on-accent: #ffffff;
+  --ok: #2e7d4f;
+  --ok-bg: #dcefe3;
+  --ok-text: #1f5a38;
+  --warning-text: #6a5200;
+  --meter-track: #e4e4e4;
+  --warning-bg: #fff4d6;
+  --warning-border: #d8a800;
+  --error-bg: #fbe9e9;
+  /* As 4mple Keeb Studio: slider tracks, and cards with a thin top highlight and soft layered shadows. */
+  --line: #dadada;
+  --surface-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 1px 2px rgba(0, 0, 0, 0.05),
+    0 10px 28px -14px rgba(0, 0, 0, 0.16);
+  --font:
+    Roboto, "Zen Kaku Gothic New", "Hiragino Sans", "Yu Gothic UI", sans-serif;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --ground: #181818;
+  --panel: #222222;
+  --field: #2a2a2a;
+  --text: #e8e8e8;
+  --text-muted: #b4b4b4;
+  --text-subtle: #a3a3a3;
+  --border: rgba(255, 255, 255, 0.18);
+  --divider: rgba(255, 255, 255, 0.08);
+  --inverse-bg: #e8e8e8;
+  --inverse-text: #181818;
+  --inverse-border: rgba(0, 0, 0, 0.3);
+  --switch-off: #4a4a4a;
+  --accent-text: #e87979;
+  --swipe: #82b4ec;
+  --ok: #5fbf84;
+  --ok-bg: #1d3326;
+  --ok-text: #a7e2bd;
+  --warning-text: #f0d68a;
+  --meter-track: #3a3a3a;
+  --warning-bg: #3a3218;
+  --warning-border: #8a6d1a;
+  --error-bg: #3a2020;
+  --line: #383838;
+  --surface-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 1px 2px rgba(0, 0, 0, 0.3),
+    0 12px 32px -16px rgba(0, 0, 0, 0.6);
+}
+
 body {
   margin: 0;
+  background: var(--ground);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 15px;
+  line-height: 1.7;
+  /* Digits all the same width, so numbers line up and do not jump as they change. */
+  font-variant-numeric: tabular-nums;
 }

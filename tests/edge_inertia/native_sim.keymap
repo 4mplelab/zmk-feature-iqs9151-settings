@@ -1,0 +1,76 @@
+/*
+ * Edge scroll inertia: after a fast slide on the top edge the scroll keeps
+ * going and slows down, until the next touch on that pad (an empty movement
+ * from the second mock, read through the same processor) stops it.
+ */
+#include <dt-bindings/zmk/keys.h>
+#include <behaviors.dtsi>
+#include <dt-bindings/zmk/iqs9151_edge.h>
+#include <zephyr/dt-bindings/input/input-event-codes.h>
+
+/* No key presses; the input mocks end the run. */
+&kscan {
+    events = <>;
+    /delete-property/ exit-after;
+};
+
+/ {
+    slide_input: slide_input {
+        compatible = "zmk,input-mock";
+        event-startup-delay = <100>;
+        event-period = <10>;
+        events
+            /* Top edge: one horizontal wheel step per 20 counts. */
+            = <INPUT_EV_KEY IQS9151_EDGE_KEY_TOP 1 1>
+            , <INPUT_EV_REL INPUT_REL_X 40 1>
+            , <INPUT_EV_REL INPUT_REL_X 40 1>
+            , <INPUT_EV_REL INPUT_REL_X 40 1>
+            , <INPUT_EV_KEY IQS9151_EDGE_KEY_TOP 0 1>
+            ;
+    };
+
+    touch_input: touch_input {
+        compatible = "zmk,input-mock";
+        event-startup-delay = <400>;
+        event-period = <10>;
+        events
+            /* The driver marks a new touch with an empty movement. */
+            = <INPUT_EV_REL INPUT_REL_X 0 1>
+            , <INPUT_EV_REL INPUT_REL_Y 0 1>
+            , <INPUT_EV_REL INPUT_REL_Y 0 1>
+            ;
+        exit-after;
+    };
+
+    edge_actions: edge_actions {
+        compatible = "zmk,input-processor-iqs9151-edge";
+        #input-processor-cells = <0>;
+
+        top {
+            edge = <IQS9151_EDGE_ZONE_TOP>;
+            action = <IQS9151_EDGE_ACTION_SCROLL_H>;
+            amount = <20>;
+            inertia;
+        };
+    };
+
+    slide_listener: slide_listener {
+        compatible = "zmk,input-listener";
+        device = <&slide_input>;
+        input-processors = <&edge_actions>;
+    };
+
+    touch_listener: touch_listener {
+        compatible = "zmk,input-listener";
+        device = <&touch_input>;
+        input-processors = <&edge_actions>;
+    };
+
+    keymap {
+        compatible = "zmk,keymap";
+
+        default_layer {
+            bindings = <&kp A &kp B>;
+        };
+    };
+};

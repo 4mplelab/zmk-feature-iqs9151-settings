@@ -1,0 +1,12 @@
+edge 0/2: type 4 amount 50 rev 1 inertia 0 up key_press down - swipe key_press
+edge 0/3: type 0 amount 100 rev 0 inertia 0 up - down - swipe -
+edge 0/4: type 0 amount 100 rev 0 inertia 0 up - down - swipe -
+edge 0/2: type 4 amount 50 rev 1 inertia 0 up key_press down - swipe key_press
+edge 0/3: type 0 amount 100 rev 0 inertia 0 up - down - swipe -
+edge 0/4: type 3 amount 30 rev 0 inertia 1 up - down key_press swipe -
+edge 0/2: type 4 amount 50 rev 1 inertia 0 up key_press down - swipe key_press
+edge 0/3: type 0 amount 100 rev 0 inertia 0 up - down - swipe -
+edge 0/4: type 3 amount 30 rev 0 inertia 1 up - down key_press swipe -
+edge 0/2: type 4 amount 50 rev 1 inertia 0 up key_press down - swipe key_press
+edge 0/3: type 0 amount 100 rev 0 inertia 0 up - down - swipe -
+edge 0/4: type 3 amount 30 rev 0 inertia 1 up - down key_press swipe -

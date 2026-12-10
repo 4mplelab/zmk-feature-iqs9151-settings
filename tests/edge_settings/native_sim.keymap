@@ -1,0 +1,79 @@
+/*
+ * Same input as tests/edge_processor, with custom settings and this module:
+ * the stored actions, never written, are applied at boot and keep the
+ * devicetree defaults, so the output must not change.
+ */
+#include <dt-bindings/zmk/keys.h>
+#include <behaviors.dtsi>
+#include <dt-bindings/zmk/iqs9151_edge.h>
+#include <zephyr/dt-bindings/input/input-event-codes.h>
+#include "../test.dtsi"
+
+/* No key presses; the input mock ends the run. */
+&kscan {
+    events = <>;
+    /delete-property/ exit-after;
+};
+
+/ {
+    edge_input: edge_input {
+        compatible = "zmk,input-mock";
+        event-startup-delay = <100>;
+        event-period = <10>;
+        events
+            /* Right edge: one wheel step per 60 counts upward. */
+            = <INPUT_EV_KEY IQS9151_EDGE_KEY_RIGHT 1 1>
+            , <INPUT_EV_REL INPUT_REL_X 5 0>
+            , <INPUT_EV_REL INPUT_REL_Y (-60) 1>
+            , <INPUT_EV_REL INPUT_REL_Y (-30) 1>
+            , <INPUT_EV_REL INPUT_REL_Y (-30) 1>
+            , <INPUT_EV_KEY IQS9151_EDGE_KEY_RIGHT 0 1>
+            /* Left edge: volume up once, then down twice. */
+            , <INPUT_EV_KEY IQS9151_EDGE_KEY_LEFT 1 1>
+            , <INPUT_EV_REL INPUT_REL_Y (-120) 1>
+            , <INPUT_EV_REL INPUT_REL_Y 240 1>
+            , <INPUT_EV_KEY IQS9151_EDGE_KEY_LEFT 0 1>
+            /* Dragging: the edge slide stays a cursor move. */
+            , <INPUT_EV_KEY INPUT_BTN_0 1 1>
+            , <INPUT_EV_KEY IQS9151_EDGE_KEY_RIGHT 1 1>
+            , <INPUT_EV_REL INPUT_REL_Y (-60) 1>
+            , <INPUT_EV_KEY IQS9151_EDGE_KEY_RIGHT 0 1>
+            , <INPUT_EV_KEY INPUT_BTN_0 0 1>
+            ;
+        exit-after;
+    };
+
+    edge_actions: edge_actions {
+        compatible = "zmk,input-processor-iqs9151-edge";
+        #input-processor-cells = <0>;
+
+        right {
+            edge = <IQS9151_EDGE_ZONE_RIGHT>;
+            action = <IQS9151_EDGE_ACTION_SCROLL_V>;
+            amount = <60>;
+            /* One more wheel step after the slide, until the next edge stops it. */
+            inertia;
+        };
+
+        left {
+            edge = <IQS9151_EDGE_ZONE_LEFT>;
+            action = <IQS9151_EDGE_ACTION_STEP>;
+            bindings = <&kp C_VOL_UP>, <&kp C_VOL_DN>;
+            amount = <120>;
+        };
+    };
+
+    edge_listener: edge_listener {
+        compatible = "zmk,input-listener";
+        device = <&edge_input>;
+        input-processors = <&edge_actions>;
+    };
+
+    keymap {
+        compatible = "zmk,keymap";
+
+        default_layer {
+            bindings = <&kp A &kp B &kp C &kp D>;
+        };
+    };
+};

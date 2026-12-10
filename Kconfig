@@ -1,15 +1,45 @@
-config ZMK_TEMPLATE_FEATURE
-    bool "Enable template feature"
+config ZMK_IQS9151_SETTINGS
+    bool "Enable iqs9151-settings feature"
 
-if ZMK_TEMPLATE_FEATURE
+if ZMK_IQS9151_SETTINGS
 
-config ZMK_TEMPLATE_FEATURE_STUDIO_RPC
-    bool "Enable template feature custom Studio RPC"
+config ZMK_IQS9151_SETTINGS_GESTURE
+    bool "Store IQS9151 one- and two-finger gesture settings"
+    depends on ZMK_CUSTOM_SETTINGS
+    default y
+    help
+      Registers tap and tap-drag settings in zmk-feature-custom-settings and
+      applies them to every IQS9151 on this half at boot and on change.
+      Enable it on each split half that has an IQS9151.
+
+config ZMK_IQS9151_SETTINGS_EDGE
+    bool "Store IQS9151 edge gesture settings"
+    depends on ZMK_CUSTOM_SETTINGS
+    default y
+    help
+      On halves with an IQS9151 and CONFIG_INPUT_IQS9151_EDGE_GESTURES, stores
+      each edge's zone. On a central with zmk,input-processor-iqs9151-edge,
+      stores what each edge does. See include/simplelab/iqs9151-settings/
+      edge_settings.h for the keys.
+
+config ZMK_IQS9151_SETTINGS_TOUCH
+    bool "Store IQS9151 touch sensitivity settings"
+    depends on ZMK_CUSTOM_SETTINGS
+    default y
+    help
+      Registers the touch threshold and ATI target in zmk-feature-custom-settings
+      and applies them to every IQS9151 on this half at boot and on change. See
+      include/simplelab/iqs9151-settings/touch_settings.h for the keys.
+
+config ZMK_IQS9151_SETTINGS_TEST_STORED_ACTIONS
+    bool "Store test edge actions at boot (tests only)"
+    depends on ZMK_IQS9151_SETTINGS_EDGE
+    help
+      For tests/edge_actions only: stores a few edge actions at boot, as the
+      web UI would, so the test can check how they are read back.
+
+config ZMK_IQS9151_SETTINGS_STUDIO_RPC
+    bool "Enable iqs9151-settings feature custom Studio RPC"
     depends on ZMK_STUDIO
-
-# The split-relay sample (src/split/template_relay.c) has no Kconfig of its
-# own: it follows ZMK's CONFIG_ZMK_SPLIT_RELAY_EVENT directly. Enable that
-# explicitly on BOTH split halves to compile it (the central additionally
-# needs ZMK_TEMPLATE_FEATURE_STUDIO_RPC for the RPC that triggers the relay).
 
 endif

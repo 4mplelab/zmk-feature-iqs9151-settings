@@ -52,7 +52,7 @@ except ImportError:  # pragma: no cover - convenience fallback for local dev
         raise
 
 
-SUBSYSTEM_IDENTIFIER = "your_name__template"
+SUBSYSTEM_IDENTIFIER = "simplelab__iqs9151_settings"
 # This template registers exactly one custom subsystem, so its index is
 # deterministically 0.
 KNOWN_SUBSYSTEM_INDEX = 0
@@ -60,10 +60,6 @@ KNOWN_SUBSYSTEM_INDEX = 0
 # registers -- used to exercise the fast-path dispatch (see
 # test_custom_rpc_invalid_index_dispatch).
 INVALID_SUBSYSTEM_INDEX = 99
-
-SAMPLE_VALUE = 42
-# See handle_sample_request() in src/studio/template_handler.c.
-EXPECTED_SAMPLE_RESPONSE = f"Hello from firmware! Received: {SAMPLE_VALUE}"
 
 # attach_dual_cdc_bridge's default bridge name -> monitor object prefix.
 BRIDGE_NAME = "bridge"
@@ -77,11 +73,11 @@ class RenodeWiredSplitModuleTests(unittest.TestCase):
     """Boots the module's own wired-split pair once for the whole class (boot is
     the slow part) and exercises the custom subsystem over the central's USB
     CDC. (The wired split link itself is covered by the action's built-in
-    smoke; see the note near the bottom of this class about the split relay.)"""
+    smoke.)"""
 
     renode_path: str
     studio_pb2 = None
-    template_pb2 = None
+    iqs9151_settings_pb2 = None
 
     @classmethod
     def setUpClass(cls):
@@ -130,16 +126,22 @@ class RenodeWiredSplitModuleTests(unittest.TestCase):
         studio_proto_dir = renode_harness.find_studio_proto_dir(REPO_ROOT)
         cls.studio_pb2 = renode_harness.load_studio_pb2(studio_proto_dir)
 
-        # This module's own proto (package your_name.template) -- protoc
-        # normalizes the hyphenated "your-name" path to the "your_name" package.
+        # This module's own proto (package simplelab.iqs9151_settings) -- protoc
+        # normalizes the hyphenated module directory to the generated package path.
         out_dir = renode_harness.compile_protos(
-            [REPO_ROOT / "proto" / "your-name" / "template" / "template.proto"],
+            [
+                REPO_ROOT
+                / "proto"
+                / "simplelab"
+                / "iqs9151-settings"
+                / "iqs9151_settings.proto"
+            ],
             include_dirs=[REPO_ROOT / "proto"],
         )
         sys.path.insert(0, str(out_dir))
-        import your_name.template.template_pb2 as template_pb2  # type: ignore
+        import simplelab.iqs9151_settings.iqs9151_settings_pb2 as iqs9151_settings_pb2  # type: ignore
 
-        cls.template_pb2 = template_pb2
+        cls.iqs9151_settings_pb2 = iqs9151_settings_pb2
 
         # Boot the pair and attach the DualCdcAcmBridge USB host to reach the
         # central's Studio CDC (the same steps run_usb_wired_smoke uses).
@@ -234,13 +236,16 @@ class RenodeWiredSplitModuleTests(unittest.TestCase):
 
     # -- The real thing: this module's own custom RPC, over USB --------------
 
-    def test_custom_rpc_sample_round_trip_over_usb(self):
-        """Send this module's own SampleRequest to its registered subsystem
-        (index 0) and assert the SampleResponse comes back over the central's
-        USB CDC."""
-        inner_req = self.template_pb2.Request()
-        inner_req.sample.value = SAMPLE_VALUE
-        self._send_call(KNOWN_SUBSYSTEM_INDEX, inner_req.SerializeToString(), request_id=1)
+    def test_custom_rpc_pointer_speed_round_trip_over_usb(self):
+        """Send this module's GetPointerSpeed request to its registered
+        subsystem (index 0) and assert a pointer speed response comes back
+        over the central's USB CDC. The halves listed depend on the driver's
+        dynamic scaler in this build, so only their shape is checked."""
+        inner_req = self.iqs9151_settings_pb2.Request()
+        inner_req.get_pointer_speed.SetInParent()
+        self._send_call(
+            KNOWN_SUBSYSTEM_INDEX, inner_req.SerializeToString(), request_id=1
+        )
 
         resp = self._read_response()
         self.assertEqual(resp.WhichOneof("type"), "request_response")
@@ -252,17 +257,14 @@ class RenodeWiredSplitModuleTests(unittest.TestCase):
         self.assertEqual(custom_resp.WhichOneof("response_type"), "call")
         self.assertEqual(custom_resp.call.subsystem_index, KNOWN_SUBSYSTEM_INDEX)
 
-        inner_resp = self.template_pb2.Response()
+        inner_resp = self.iqs9151_settings_pb2.Response()
         inner_resp.ParseFromString(custom_resp.call.payload)
-        self.assertEqual(inner_resp.WhichOneof("response_type"), "sample")
-        self.assertEqual(inner_resp.sample.value, EXPECTED_SAMPLE_RESPONSE)
-
-    # The module's split-relay sample (central forwarding the value to the
-    # peripheral) is covered by the BabbleSim BLE test, not here: relay-over-wired
-    # needs a newer zmk than the pin. To add once it advances: build the
-    # peripheral with the module + CONFIG_ZMK_SPLIT_RELAY_EVENT and assert its
-    # "Peripheral received relayed sample value: 42 (v1)" log on
-    # self.peripheral_console.
+        self.assertEqual(inner_resp.WhichOneof("response_type"), "pointer_speed")
+        speed = inner_resp.pointer_speed
+        for n, half in enumerate(speed.speeds):
+            self.assertEqual(half.source, n)
+            self.assertGreaterEqual(half.scale_x10, speed.min_x10)
+            self.assertLessEqual(half.scale_x10, speed.max_x10)
 
 
 if __name__ == "__main__":

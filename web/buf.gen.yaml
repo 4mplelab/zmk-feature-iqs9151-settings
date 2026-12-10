@@ -1,6 +1,7 @@
 version: v2
 inputs:
   - directory: ../proto
+  - directory: proto
 plugins:
   - local: protoc-gen-ts_proto
     opt:
@@ -9,4 +10,5 @@ plugins:
       - outputClientImpl=false
       - useExactTypes=false
       - esModuleInterop=true
+      - enumsAsLiterals=true
     out: src/proto

@@ -1,0 +1,1 @@
+1f pointer=1 narrow=100% tap=1 250ms 50, tapdrag=1 160ms, inertia=1 950, lift=33ms; 2f tap=1 250ms 50, scroll=1, inertia=1 980; circle=0 300 40% 1000ms; pinch=1 100

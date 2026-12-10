@@ -1,0 +1,4 @@
+name: iqs9151-trackpad
+append:
+  EXTRA_DTC_OVERLAY_FILE: iqs9151.overlay
+  EXTRA_CONF_FILE: iqs9151.conf

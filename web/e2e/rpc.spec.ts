@@ -11,19 +11,16 @@
  *   west zmk-build tests/zmk-config -af web_e2e
  *   west zmk-web-e2e --elf build/web_e2e/zephyr/zmk.elf -- npm --prefix web run e2e
  *
- * Rewrite the RPC assertions for your own module's requests; the connect half
- * stays as is.
+ * The DUT stores the gesture settings with zmk-feature-custom-settings, so this
+ * saves a value through the UI and reads it back after a reload.
  */
 import { test, expect } from "@playwright/test";
 
 const SHIM_URL = process.env.ZMK_WEB_E2E_SHIM_URL;
 // CONFIG_ZMK_KEYBOARD_NAME of the DUT (tests/zmk-config/config/tester_xiao.conf).
 const DEVICE_NAME = process.env.ZMK_WEB_E2E_DEVICE_NAME || "Module Test";
-const SAMPLE_VALUE = "42";
-// See handle_sample_request() in src/studio/template_handler.c.
-const EXPECTED_RESPONSE = `Hello from firmware! Received: ${SAMPLE_VALUE}`;
 
-test("the web UI round-trips the custom RPC with real firmware", async ({
+test("the web UI saves a gesture setting to real firmware", async ({
   page,
   request,
 }) => {
@@ -40,16 +37,28 @@ test("the web UI round-trips the custom RPC with real firmware", async ({
   // Click the app's real Connect button. Its transport opens the shimmed port,
   // completes the Studio handshake against the firmware, and the app renders
   // the name the firmware reported.
-  await page.getByRole("button", { name: /Connect USB/ }).click();
-  await expect(page.getByText(`Connected to: ${DEVICE_NAME}`)).toBeVisible();
+  await page.getByRole("button", { name: "USBで接続" }).click();
+  await expect(page.getByText(DEVICE_NAME)).toBeVisible();
 
-  // The firmware registered this module's custom subsystem: the app found it
-  // and rendered its panel (it renders a "not found" warning otherwise).
-  await expect(page.getByRole("heading", { name: "RPC Test" })).toBeVisible();
+  // The firmware lists its gesture settings through the custom settings RPC.
+  await expect(page.getByRole("heading", { name: "セントラル" })).toBeVisible();
+  const tapTime = page.locator("#gesture-0-2f_tap_ms");
+  await expect(tapTime).toHaveValue("250");
 
-  // The module's own RPC, end to end: the app encodes a SampleRequest, the
-  // firmware's handler answers, and the decoded response reaches the DOM.
-  await page.getByLabel("Value:").fill(SAMPLE_VALUE);
-  await page.getByRole("button", { name: /Send Request/ }).click();
-  await expect(page.getByText(EXPECTED_RESPONSE)).toBeVisible();
+  await tapTime.fill("300");
+  await page.getByRole("button", { name: "キーボードに保存" }).click();
+  await expect(page.getByText("保存しました")).toBeVisible();
+
+  // Read the value back from the firmware.
+  await page.getByRole("button", { name: "再読み込み" }).click();
+  await expect(tapTime).toHaveValue("300");
+
+  await page.getByRole("button", { name: "FWのデフォルトに戻す" }).click();
+  await page.getByRole("button", { name: "初期化する", exact: true }).click();
+  await expect(
+    page.getByText("FWのデフォルトに戻しました。", { exact: true })
+  ).toBeVisible();
+  await expect(tapTime).toHaveValue("250");
+  await page.reload();
+  await expect(tapTime).toHaveValue("250");
 });

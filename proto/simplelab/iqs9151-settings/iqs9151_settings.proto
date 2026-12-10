@@ -1,0 +1,76 @@
+syntax = "proto3";
+
+package simplelab.iqs9151_settings;
+
+// Cursor speed of one split half: source 0 is the central, N is peripheral N.
+message PointerSpeed {
+    uint32 source = 1;
+    uint32 scale_x10 = 2;
+}
+
+message GetPointerSpeedRequest {}
+
+message SetPointerSpeedRequest {
+    uint32 source = 1;
+    uint32 scale_x10 = 2;
+}
+
+// Every half the firmware has a cursor speed for, and the allowed range.
+message PointerSpeedResponse {
+    repeated PointerSpeed speeds = 1;
+    uint32 min_x10 = 2;
+    uint32 max_x10 = 3;
+    // Firmware's configured initial speed, shared by all cursor groups.
+    // Zero means unavailable (including firmware predating this field).
+    uint32 default_scale_x10 = 4;
+}
+
+// The finger's touch signal of one split half, for the touch sensitivity page.
+// Asking keeps every half sampling for a few seconds; reset also clears the
+// middle/edge records. Values are per mille of each channel's reference.
+message GetTouchSignalRequest {
+    uint32 source = 1;
+    bool reset = 2;
+}
+
+message TouchSignalResponse {
+    uint32 source = 1;
+    // False until the half has reported (no pad, not connected, or no relay).
+    bool known = 2;
+    // Milliseconds since the half last reported.
+    uint32 age_ms = 3;
+    bool touching = 4;
+    uint32 peak_permille = 5;
+    uint32 center_max_permille = 6;
+    uint32 edge_min_permille = 7;
+    // The driver's enum iqs9151_touch_ati_state for the last runtime ATI:
+    // 0 none, 1 running, 2 ok, 3 ATI error, 4 no answer.
+    uint32 ati_state = 8;
+    uint32 compensation_max = 9;
+    // What the device runs now: touch set threshold and ATI target.
+    uint32 applied_touch = 10;
+    uint32 applied_ati = 11;
+    uint32 seq = 12;
+}
+
+message Request {
+    // 1 was the template's sample request.
+    reserved 1;
+    oneof request_type {
+        GetPointerSpeedRequest get_pointer_speed = 2;
+        SetPointerSpeedRequest set_pointer_speed = 3;
+        GetTouchSignalRequest get_touch_signal = 4;
+    }
+}
+
+message ErrorResponse { string message = 1; }
+
+message Response {
+    // 2 was the template's sample response.
+    reserved 2;
+    oneof response_type {
+        ErrorResponse error = 1;
+        PointerSpeedResponse pointer_speed = 3;
+        TouchSignalResponse touch_signal = 4;
+    }
+}

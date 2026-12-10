@@ -1,0 +1,6 @@
+# Nanopb options file for iqs9151_settings.proto
+# This defines max sizes for string fields
+
+simplelab.iqs9151_settings.ErrorResponse.message   max_size:64
+# ZDS_XY plus at most four split half groups in the driver's dynamic scaler.
+simplelab.iqs9151_settings.PointerSpeedResponse.speeds max_count:5

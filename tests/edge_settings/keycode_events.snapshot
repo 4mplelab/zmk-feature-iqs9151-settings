@@ -1,0 +1,40 @@
+inertia decay 980
+edge 0/0: type 3 amount 120 rev 0 inertia 0 up key_press down key_press swipe -
+edge 0/1: type 1 amount 60 rev 0 inertia 1 up - down - swipe -
+edge 0/2: type 0 amount 100 rev 0 inertia 0 up - down - swipe -
+edge 0/3: type 0 amount 100 rev 0 inertia 0 up - down - swipe -
+edge 0/4: type 0 amount 100 rev 0 inertia 0 up - down - swipe -
+edge 0/5: type 0 amount 100 rev 0 inertia 0 up - down - swipe -
+edge 1/0: type 0 amount 100 rev 0 inertia 0 up - down - swipe -
+edge 1/1: type 0 amount 100 rev 0 inertia 0 up - down - swipe -
+edge 1/2: type 0 amount 100 rev 0 inertia 0 up - down - swipe -
+edge 1/3: type 0 amount 100 rev 0 inertia 0 up - down - swipe -
+edge 1/4: type 0 amount 100 rev 0 inertia 0 up - down - swipe -
+edge 1/5: type 0 amount 100 rev 0 inertia 0 up - down - swipe -
+scroll_set: Mouse scroll set to 0/1
+scroll_set: Mouse scroll set to 0/0
+movement_set: Mouse movement set to 0/0
+scroll_set: Mouse scroll set to 0/1
+scroll_set: Mouse scroll set to 0/0
+movement_set: Mouse movement set to 0/0
+scroll_set: Mouse scroll set to 0/1
+scroll_set: Mouse scroll set to 0/0
+movement_set: Mouse movement set to 0/0
+pressed: usage_page 0x0C keycode 0xE9 implicit_mods 0x00 explicit_mods 0x00
+released: usage_page 0x0C keycode 0xE9 implicit_mods 0x00 explicit_mods 0x00
+pressed: usage_page 0x0C keycode 0xEA implicit_mods 0x00 explicit_mods 0x00
+released: usage_page 0x0C keycode 0xEA implicit_mods 0x00 explicit_mods 0x00
+pressed: usage_page 0x0C keycode 0xEA implicit_mods 0x00 explicit_mods 0x00
+released: usage_page 0x0C keycode 0xEA implicit_mods 0x00 explicit_mods 0x00
+button_press: Button 0 count 1
+button_press: Mouse buttons set to 0x01
+scroll_set: Mouse scroll set to 0/0
+movement_set: Mouse movement set to 0/0
+movement_set: Mouse movement set to 0/-60
+scroll_set: Mouse scroll set to 0/0
+movement_set: Mouse movement set to 0/0
+button_release: Button 0 count: 0
+button_release: Button 0 released
+button_release: Mouse buttons set to 0x00
+scroll_set: Mouse scroll set to 0/0
+movement_set: Mouse movement set to 0/0
