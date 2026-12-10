@@ -1516,7 +1516,9 @@
   border: 1px solid color-mix(in srgb, var(--chip) 35%, transparent);
   background: color-mix(in srgb, var(--chip) 9%, var(--panel));
   color: color-mix(in srgb, var(--chip) 72%, var(--text));
-  box-shadow: 0 0 6px -2px color-mix(in srgb, var(--chip) 30%, transparent), inset 0 1px 0 color-mix(in srgb, white 14%, transparent);
+  box-shadow:
+    0 0 6px -2px color-mix(in srgb, var(--chip) 30%, transparent),
+    inset 0 1px 0 color-mix(in srgb, white 14%, transparent);
 }
 :root[data-embedded] .central-position {
   display: none;

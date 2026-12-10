@@ -24,10 +24,7 @@ test("offline demo shows all existing pages without asking for a device", async 
   });
   await page.goto("/");
   await page.getByRole("button", { name: "デモを見る（接続不要）" }).click();
-  await expect(page.getByText("デモ（未接続・閲覧のみ）")).toBeVisible();
-  await expect(
-    page.locator('fieldset.settings-editors input[type="range"]').first()
-  ).toBeDisabled();
+  await expect(page.getByRole("status")).toHaveText("デモ（未接続）");
   for (const name of ["辺の操作", "タッチ感度", "ジェスチャー"]) {
     await page.getByRole("button", { name, exact: true }).click();
     await expect(

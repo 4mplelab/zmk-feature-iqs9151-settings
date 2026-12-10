@@ -38,7 +38,7 @@ test("the web UI saves a gesture setting to real firmware", async ({
   // completes the Studio handshake against the firmware, and the app renders
   // the name the firmware reported.
   await page.getByRole("button", { name: "USBで接続" }).click();
-  await expect(page.getByText(DEVICE_NAME)).toBeVisible();
+  await expect(page.getByText(DEVICE_NAME).first()).toBeVisible();
 
   // The firmware lists its gesture settings through the custom settings RPC.
   await expect(page.getByRole("heading", { name: "セントラル" })).toBeVisible();

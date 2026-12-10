@@ -4,8 +4,16 @@ type Tip = { text: string; x: number; y: number };
 
 /** The text an element (or a parent a few levels up) cuts short, if it does. */
 function cutText(target: Element | null): string {
-  for (let el = target, i = 0; el && i < 4 && el instanceof HTMLElement; el = el.parentElement, i++) {
-    if (el.scrollWidth > el.clientWidth + 1 && getComputedStyle(el).overflowX !== "visible" && el.textContent?.trim()) {
+  for (
+    let el = target, i = 0;
+    el && i < 4 && el instanceof HTMLElement;
+    el = el.parentElement, i++
+  ) {
+    if (
+      el.scrollWidth > el.clientWidth + 1 &&
+      getComputedStyle(el).overflowX !== "visible" &&
+      el.textContent?.trim()
+    ) {
       return el.textContent.trim();
     }
   }
@@ -25,7 +33,11 @@ export function OverflowTips() {
       shown = text;
       clearTimeout(timer);
       setTip(null);
-      if (text) timer = window.setTimeout(() => setTip({ text, x: e.clientX, y: e.clientY }), 100);
+      if (text)
+        timer = window.setTimeout(
+          () => setTip({ text, x: e.clientX, y: e.clientY }),
+          100
+        );
     };
     const hide = () => {
       shown = "";
@@ -45,7 +57,11 @@ export function OverflowTips() {
   if (!tip) return null;
   const left = Math.max(8, Math.min(tip.x + 12, window.innerWidth - 288));
   return (
-    <div role="tooltip" className="tooltip overflow-tip" style={{ left, top: tip.y + 18 }}>
+    <div
+      role="tooltip"
+      className="tooltip overflow-tip"
+      style={{ left, top: tip.y + 18 }}
+    >
       {tip.text}
     </div>
   );
