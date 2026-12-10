@@ -91,6 +91,7 @@ jobs:
           elf-path: fw/zmk.elf
           working-directory: web
           run: npm run e2e
+          debug: true
       - name: Upload Playwright report
         if: ${{ failure() }}
         uses: actions/upload-artifact@v4
